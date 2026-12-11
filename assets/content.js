@@ -28,6 +28,10 @@ export const ui = {
   overview: tr('Направления помощи', 'Ярдәм юнәлешләре', 'Areas of care'),
   allServices: tr('Все услуги', 'Барлык хезмәтләр', 'All services'),
   allDoctors: tr('Все специалисты', 'Барлык белгечләр', 'All specialists'),
+  viewPrices: tr('Посмотреть цены', 'Бәяләрне карарга', 'View prices'),
+  firstVisit: tr('Первый визит', 'Беренче килү', 'First visit'),
+  visitGuide: tr('Подготовка к приёму', 'Кабул итүгә әзерләнү', 'Preparing for your visit'),
+  facade: tr('Фасад стоматологической поликлиники на улице Бутлерова', 'Бутлеров урамындагы стоматология сырхауханәсе фасады', 'Dental clinic facade on Butlerova Street'),
   serviceIntro: tr('Выберите направление, чтобы узнать о приёме, специалистах и стоимости.', 'Кабул итү, белгечләр һәм бәяләр турында белү өчен юнәлеш сайлагыз.', 'Choose an area of care to find out about appointments, specialists and fees.'),
   chooseDoctor: tr('Выбрать врача', 'Табиб сайларга', 'Find a dentist'),
   oms: tr('Лечение по ОМС', 'ММИ буенча дәвалану', 'Care under compulsory insurance'),
@@ -88,14 +92,14 @@ export const categories = {
   admin: tr('Руководство', 'Җитәкчелек', 'Management'),
 };
 
-const service = (id, icon, path, text) => ({ id, icon, path, text });
+const service = (id, path, text) => ({ id, path, text });
 export const services = [
-  service('therapy','tooth','/uslugi/implantatsiya/',tr('Консультации и терапевтическое лечение, в том числе лечение кариеса и корневых каналов.', 'Консультацияләр һәм терапевтик дәвалау, шул исәптән кариесны һәм теш каналларын дәвалау.', 'Consultations and restorative care, including treatment for decay and root canal care.')),
-  service('hygiene','spark','/uslugi/stomatologiya-profilacticheskaya/',tr('Профессиональная гигиена и подбор индивидуальных средств ухода за полостью рта.', 'Һөнәри гигиена һәм авыз куышлыгын карау өчен шәхси чаралар сайлау.', 'Professional cleaning and guidance on an individual oral hygiene routine.')),
-  service('prosthetics','crown','/uslugi/protezirovanie/',tr('Осмотр и подбор способа восстановления отдельных зубов или зубного ряда.', 'Аерым тешләрне яки теш рәтен торгызу ысулын карау һәм сайлау.', 'Assessment and options for restoring individual teeth or a dental arch.')),
-  service('surgery','cross','/medical-surgical-unit/',tr('Консультации и стоматологическая хирургия. Порядок приёма уточняется в регистратуре.', 'Консультацияләр һәм стоматология хирургиясе. Кабул итү тәртибен теркәү бүлегеннән белешегез.', 'Consultations and oral surgery. Contact reception for appointment arrangements.')),
-  service('children','smile','/uslugi/lechenie-kariesa-v-detskom-vozraste/',tr('Информация о лечении кариеса у детей. Уточните возрастные условия и доступность приёма.', 'Балаларда кариесны дәвалау турында мәгълүмат. Яшь чикләрен һәм кабул итү мөмкинлеген белешегез.', 'Information about treating tooth decay in children. Confirm age requirements and availability with reception.')),
-  service('diagnostics','scan','/x-ray/',tr('Рентгенологические исследования по направлению. Уточните порядок и подготовку перед визитом.', 'Юллама буенча рентген тикшеренүләре. Килер алдыннан тәртипне һәм әзерлекне белешегез.', 'Dental radiography by referral. Confirm the procedure and any preparation before visiting.')),
+  service('therapy','/uslugi/implantatsiya/',tr('Консультации и терапевтическое лечение, в том числе лечение кариеса и корневых каналов.', 'Консультацияләр һәм терапевтик дәвалау, шул исәптән кариесны һәм теш каналларын дәвалау.', 'Consultations and restorative care, including treatment for decay and root canal care.')),
+  service('hygiene','/uslugi/stomatologiya-profilacticheskaya/',tr('Профессиональная гигиена и подбор индивидуальных средств ухода за полостью рта.', 'Һөнәри гигиена һәм авыз куышлыгын карау өчен шәхси чаралар сайлау.', 'Professional cleaning and guidance on an individual oral hygiene routine.')),
+  service('prosthetics','/uslugi/protezirovanie/',tr('Осмотр и подбор способа восстановления отдельных зубов или зубного ряда.', 'Аерым тешләрне яки теш рәтен торгызу ысулын карау һәм сайлау.', 'Assessment and options for restoring individual teeth or a dental arch.')),
+  service('surgery','/medical-surgical-unit/',tr('Консультации и стоматологическая хирургия. Порядок приёма уточняется в регистратуре.', 'Консультацияләр һәм стоматология хирургиясе. Кабул итү тәртибен теркәү бүлегеннән белешегез.', 'Consultations and oral surgery. Contact reception for appointment arrangements.')),
+  service('children','/uslugi/lechenie-kariesa-v-detskom-vozraste/',tr('Информация о лечении кариеса у детей. Уточните возрастные условия и доступность приёма.', 'Балаларда кариесны дәвалау турында мәгълүмат. Яшь чикләрен һәм кабул итү мөмкинлеген белешегез.', 'Information about treating tooth decay in children. Confirm age requirements and availability with reception.')),
+  service('diagnostics','/x-ray/',tr('Рентгенологические исследования по направлению. Уточните порядок и подготовку перед визитом.', 'Юллама буенча рентген тикшеренүләре. Килер алдыннан тәртипне һәм әзерлекне белешегез.', 'Dental radiography by referral. Confirm the procedure and any preparation before visiting.')),
 ];
 
 const doctor = (id, ru, en, field, legacy = id) => ({id, name: tr(ru, ru, en), field, legacy});

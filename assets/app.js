@@ -2,12 +2,6 @@ import { archive } from './data.js';
 import { ui, tr, categories, services, doctors, paths, patientTopics, documents, aboutLinks, photos } from './content.js';
 
 const icons = {
-  tooth: 'M12 5c-2-2-8-3-8 3 0 3 2 4 2.5 8 .5 3 1 4 2 4 2 0 1-7 3.5-7s1.5 7 3.5 7c1 0 1.5-1 2-4C18 12 20 11 20 8c0-6-6-5-8-3Z M9 7l3 1 3-1',
-  spark: 'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z',
-  crown: 'M3 8l5 4 4-7 4 7 5-4-2 10H5L3 8Z M6 21h12',
-  cross: 'M12 5v14 M5 12h14 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
-  smile: 'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0Z M8 10h.01 M16 10h.01 M8 14c2 4 6 4 8 0',
-  scan: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M7 12h10',
   search: 'M17 17l4 4 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   moon: 'M20.7 14.2A9 9 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z',
@@ -18,9 +12,7 @@ const icons = {
   clock: 'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0Z M12 6v6l4 2',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   outward: 'M6 18 18 6M8 6h10v10',
-  person: 'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
   plus: 'M12 5v14M5 12h14',
-  shield: 'M12 22s8-3 8-11V5l-8-3-8 3v6c0 8 8 11 8 11Z M9 12l2 2 4-4',
 };
 const icon = name => '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[name] + '"/></svg>';
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -34,8 +26,9 @@ let lang = Object.hasOwn(languages,paramLang) ? paramLang : storage.get('dental-
 if (!Object.hasOwn(languages,lang)) lang = 'ru';
 const choose = value => escape(value?.[lang] ?? value?.ru ?? value);
 const t = name => choose(ui[name]);
-const nav = ['services','prices','doctors','patients','contacts'];
-const routeNames = ['home',...nav,'about','news','book','docs','sitemap'];
+const nav = ['services','prices','doctors','patients','about','contacts'];
+const mobileNav = ['services','prices','doctors','contacts'];
+const routeNames = ['home',...nav,'news','book','docs','sitemap'];
 const root = document.querySelector('#shell');
 const dialog = document.querySelector('#search-dialog');
 let menuOpen = false;
@@ -59,27 +52,36 @@ const matches = (query,...fields) => normalize(query).split(' ').every(token=>no
 function header(page) {
   const theme = document.documentElement.dataset.theme;
   const accessible = document.documentElement.classList.contains('accessible');
+  const navLinks = keys => keys.map(key=>`<a href="#${key}"${active(key,page)}>${t(key)}</a>`).join('');
   return `<a class="skip" href="#content">${t('skip')}</a>
-  <div class="topline"><div class="wrap top-inner"><span>${t('preview')}</span><a href="${paths.official}">${t('official')} ${icon('outward')}</a></div></div>
-  <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="#home" aria-label="${t('brand')}"><img width="42" height="42" src="./assets/mark.png" alt=""><span>${t('brand')}</span></a>
-    <nav class="desktop-nav" aria-label="${t('menu')}">${nav.map(key=>`<a href="#${key}"${active(key,page)}>${t(key)}</a>`).join('')}</nav>
+  <header class="site-header"><div class="masthead"><div class="wrap header-inner">
+    <a class="brand" href="#home" aria-label="${t('brand')}">
+      <img class="logo-light" src="./assets/logo-light.jpg" width="72" height="90" alt="">
+      <img class="logo-dark" src="./assets/logo-dark.jpg" width="72" height="90" alt="">
+      <span class="brand-copy"><strong>${t('clinic')}</strong><span>${t('university')}</span></span>
+    </a>
+    <div class="office-line"><a href="${tel}">${phone}</a><span>${t('hoursValue')}</span></div>
     <div class="header-tools">
       <button class="icon-button" id="open-search" type="button" aria-label="${t('search')}" title="${t('search')}">${icon('search')}</button>
       <label class="sr-only" for="language">${choose(tr('Язык сайта','Сайт теле','Website language'))}</label>
       <select id="language" class="language">${Object.entries(languages).map(([key,label])=>`<option value="${key}" lang="${key}" aria-label="${label}" ${key===lang?'selected':''}>${key.toUpperCase()}</option>`).join('')}</select>
       <button class="icon-button" id="theme" type="button" aria-label="${t('theme')}" title="${t('theme')}" aria-pressed="${theme==='dark'}">${icon(theme==='dark'?'sun':'moon')}</button>
-      <button class="icon-button mobile-toggle" id="menu" type="button" aria-label="${t('menu')}" aria-controls="mobile-menu" aria-expanded="${menuOpen}">${icon(menuOpen?'x':'menu')}</button>
     </div>
-  </div>
-  <nav class="mobile-nav ${menuOpen?'is-open':''}" id="mobile-menu" aria-label="${t('menu')}" ${menuOpen?'':'inert'}><div class="wrap">${[...nav,'book','about','docs'].map(key=>`<a href="#${key}"${active(key,page)}>${t(key)}${icon('arrow')}</a>`).join('')}</div></nav>
+  </div></div>
+  <div class="nav-band"><div class="wrap nav-band-inner">
+    <nav class="desktop-nav" aria-label="${t('menu')}">${navLinks(nav)}</nav>
+    <nav class="compact-nav" aria-label="${t('menu')}">${navLinks(mobileNav)}</nav>
+    <button class="icon-button mobile-toggle" id="menu" type="button" aria-label="${t('menu')}" aria-controls="mobile-menu" aria-expanded="${menuOpen}">${icon(menuOpen?'x':'menu')}</button>
+    ${link('#book',t('book'),'header-book','arrow')}
+  </div></div>
+  <nav class="mobile-nav ${menuOpen?'is-open':''}" id="mobile-menu" aria-label="${t('menu')}" ${menuOpen?'':'inert'}><div class="wrap">${[...nav,'docs','news','book'].map(key=>`<a href="#${key}"${active(key,page)}>${t(key)}${icon('arrow')}</a>`).join('')}${external(paths.official,t('official'),'menu-external')}</div></nav>
   </header>
   <span class="sr-only" id="a11y-state">${accessible?t('accessibility'):''}</span>`;
 }
 
 function footer() {
   return `<footer class="footer"><div class="wrap footer-grid">
-    <div class="footer-brand"><picture><img class="logo-light" src="./assets/logo-light.jpg" width="116" height="145" alt="${t('brand')}"><img class="logo-dark" src="./assets/logo-dark.jpg" width="116" height="145" alt="${t('brand')}"></picture><p>${t('address')}<br><a href="${tel}">${phone}</a></p></div>
+    <div class="footer-brand"><img class="footer-mark" src="./assets/mark.png" width="48" height="48" alt=""><p><strong>${t('brand')}</strong><br>${t('address')}<br><a href="${tel}">${phone}</a></p></div>
     <div class="footer-links">${['about','patients','docs','contacts'].map(x=>link('#'+x,t(x),'text-link','')).join('')}</div>
     <div class="footer-links">${['news','sitemap'].map(x=>link('#'+x,t(x),'text-link','')).join('')}<button id="accessible" class="text-link" type="button" aria-pressed="${document.documentElement.classList.contains('accessible')}">${t('accessibility')}</button>${external(paths.official,t('official'),'text-link')}</div>
   </div><div class="wrap footer-last"><span>${t('preview')}</span><span>${t('brand')}</span></div></footer>
@@ -87,13 +89,10 @@ function footer() {
 }
 
 function serviceCard(service) {
-  return `<a href="#services/${service.id}" class="service-card"><span class="card-icon">${icon(service.icon)}</span><span class="card-arrow">${icon('arrow')}</span><h3>${choose(categories[service.id])}</h3><p>${choose(service.text)}</p></a>`;
+  return `<a href="#services/${service.id}" class="service-card"><h3>${choose(categories[service.id])}</h3><span class="card-arrow">${icon('arrow')}</span><p>${choose(service.text)}</p></a>`;
 }
 function serviceCards(items=services) {
   return '<div class="service-grid">' + items.map(serviceCard).join('') + '</div>';
-}
-function routeTile(key, glyph, href, subtitle) {
-  return `<a href="${href}" class="quick-link"><span class="small-icon">${icon(glyph)}</span><span><strong>${t(key)}</strong>${subtitle?'<small>'+subtitle+'</small>':''}</span>${icon('arrow')}</a>`;
 }
 function infoRibbon() {
   return `<div class="info-ribbon"><a href="#contacts">${icon('pin')}<span><small>${t('visit')}</small><strong>${t('address')}</strong></span></a><a href="#contacts">${icon('clock')}<span><small>${t('hours')}</small><strong>${t('hoursValue')}</strong></span></a><a href="${tel}">${icon('phone')}<span><small>${t('reception')}</small><strong>${phone}</strong></span></a></div>`;
@@ -101,15 +100,21 @@ function infoRibbon() {
 function home() {
   return `<div class="wrap">
     <section class="hero">
-      <div class="hero-copy"><h1>${t('clinic')}<br><em>${t('university')}</em></h1>
+      <div class="hero-copy"><h1>${t('clinic')} <span>${t('university')}</span></h1>
         <p>${t('intro')}</p>
-        <div class="buttons">${link('#book',t('book'))}${link('#prices',t('prices'),'button outline','')}</div>
+        <div class="buttons">${link('#book',t('book'))}${link('#contacts',t('route'),'hero-route','')}</div>
       </div>
-      <figure class="hero-figure"><img src="./assets/hero.jpg" alt="${t('photo')}" width="820" height="900" fetchpriority="high"><figcaption>${t('photo')}</figcaption></figure>
+      <figure class="hero-figure"><img src="./assets/clinic-4.jpg" alt="${t('facade')}" width="924" height="326" fetchpriority="high"><figcaption>${t('address')}</figcaption></figure>
     </section>
-    ${infoRibbon()}
-    <section class="home-services block"><div class="section-head"><h2>${t('overview')}</h2>${link('#services',t('allServices'),'text-link accent')}</div>${serviceCards()}</section>
-    <section class="patient-panel block"><div><h2>${t('patients')}</h2><p>${t('bookIntro')}</p>${link('#patients',t('detail'),'button outline')}</div><div class="quick-grid">${routeTile('chooseDoctor','person','#doctors')}${routeTile('oms','shield','#patients/oms')}${routeTile('route','pin','#contacts')}${routeTile('docs','cross','#docs')}</div></section>
+    <nav class="patient-shortcuts" aria-label="${t('patients')}">
+      ${link('#doctors',t('chooseDoctor'),'shortcut')}
+      ${link('#prices',t('viewPrices'),'shortcut')}
+      ${link('#patients/oms',t('oms'),'shortcut')}
+      ${link(tel,t('reception'),'shortcut','phone')}
+    </nav>
+    <section class="home-services block"><div class="service-intro"><h2>${t('overview')}</h2><p>${t('serviceIntro')}</p>${link('#services',t('allServices'),'text-link accent')}</div>${serviceCards()}</section>
+    <section class="patient-panel block"><div><h2>${t('firstVisit')}</h2><p>${t('bookIntro')}</p></div><div class="quick-grid">${link('#patients',t('visitGuide'),'row-link')}${link('#book',t('book'),'row-link')}${link('#docs',t('docs'),'row-link')}</div></section>
+    <section class="about-preview block"><img src="./assets/clinic-building.jpg" alt="${t('facade')}" width="924" height="326" loading="lazy"><div><h2>${t('about')}</h2><p>${t('aboutIntro')}</p>${link('#about',t('about'),'text-link accent')}</div></section>
     <section class="visit-banner block"><div><h2>${t('contacts')}</h2><p>${t('address')} · ${t('hoursValue')}</p></div>${phoneButton()}</section>
   </div>`;
 }
@@ -145,7 +150,7 @@ function pageContent(page, id) {
     content = heading(page,t('about'),t('aboutIntro')) + `<div class="detail-grid"><div class="panel official-list">${itemLinks(aboutLinks.map(([label,where])=>[label,old+where]))}</div><aside class="panel about-aside"><img class="logo-light" src="./assets/logo-light.jpg" alt="${t('brand')}"><img class="logo-dark" src="./assets/logo-dark.jpg" alt="${t('brand')}">${link('#docs',t('docs'),'text-link accent')}</aside></div>${gallery()}`;
   }
   if(page==='docs') content = heading(page,t('docs'),t('documentsIntro')) + `<div class="panel official-list">${itemLinks(documents)}</div>`;
-  if(page==='book') content = heading(page,t('book'),t('bookIntro')) + `<div class="detail-grid book-grid"><article class="panel"><span class="card-icon">${icon('phone')}</span><h2>${t('askReception')}</h2><p>${t('address')}<br>${t('hoursValue')}</p>${phoneButton()}<p class="small-note">${t('saturday')}</p></article><article class="panel"><span class="card-icon">${icon('person')}</span><h2>${t('callback')}</h2><p>${t('callbackBody')}</p>${link('#doctors',t('chooseDoctor'),'button outline')}${link(archive.sources.roster,t('originalProfiles'),'text-link accent','')}</article></div>`;
+  if(page==='book') content = heading(page,t('book'),t('bookIntro')) + `<div class="detail-grid book-grid"><article class="panel"><h2>${t('askReception')}</h2><p>${t('address')}<br>${t('hoursValue')}</p>${phoneButton()}<p class="small-note">${t('saturday')}</p></article><article class="panel"><h2>${t('callback')}</h2><p>${t('callbackBody')}</p>${link('#doctors',t('chooseDoctor'),'button outline')}${link(archive.sources.roster,t('originalProfiles'),'text-link accent','')}</article></div>`;
   if(page==='news') {
     const article = archive.news.find(a=>a.url.split('/')[2]===id);
     content = article
