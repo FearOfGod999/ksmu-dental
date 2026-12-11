@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Проект сайта стоматологической поликлиники Казанского ГМУ. Услуги, специалисты, прейскурант, контакты и порядок записи.">
+  <meta name="theme-color" content="#f7f3ed">
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('dental-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (localStorage.getItem('dental-accessible') === 'true') document.documentElement.classList.add('accessible');
+    } catch {}
+  </script>
+  <title>Стоматология Казанского ГМУ</title>
+</head>
+<body>
+  <div id="shell"></div>
+  <dialog id="search-dialog" aria-labelledby="dialog-title"></dialog>
+  <noscript><main class="wrap"><h1>Стоматологическая поликлиника Казанского ГМУ</h1><p>Казань, ул. Бутлерова, 16</p><p><a href="tel:+78432361498">+7 (843) 236-14-98</a></p><p><a href="http://stomkgmu.ru/">Действующий сайт поликлиники</a></p></main></noscript>
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
