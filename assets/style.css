@@ -150,6 +150,14 @@ main:focus {outline:none}
 .contact-details {margin-top:1.6rem}
 #map-body iframe {display:block;width:100%;height:clamp(280px,48vw,450px);border:0;border-radius:.45rem;background:var(--quiet)}
 .about-aside img {max-height:210px;width:auto;border-radius:.4rem;margin-bottom:1.25rem}
+.clinic-gallery {margin-top:3rem}
+.clinic-gallery figure {border:1px solid var(--line);border-radius:.7rem;overflow:hidden;background:var(--surface)}
+.gallery-image {overflow:hidden;aspect-ratio:924/326;background:var(--quiet)}
+.gallery-image img {width:100%;height:100%;object-fit:cover}
+.clinic-gallery figcaption {min-height:60px;padding:.35rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.45rem;color:var(--muted)}
+.gallery-controls {display:flex;gap:.35rem;flex:none}
+.gallery-controls .icon-button {border-color:var(--line)}
+#photo-back svg {transform:rotate(180deg)}
 .row-link {display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.85rem 0;min-height:50px;text-decoration:none;color:var(--ink);transition:color .2s;overflow-wrap:anywhere}
 .row-link:hover {color:var(--brand)}
 .row-link:last-child {border-bottom:0}

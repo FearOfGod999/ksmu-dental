@@ -68,6 +68,9 @@ export const ui = {
   sitemap: tr('Карта сайта', 'Сайт картасы', 'Sitemap'),
   skip: tr('К содержанию', 'Эчтәлеккә күчәргә', 'Skip to content'),
   photo: tr('Иллюстрация интерьера', 'Интерьер иллюстрациясе', 'Illustrative interior'),
+  gallery: tr('Фотографии поликлиники', 'Сырхауханә фотолары', 'Clinic photos'),
+  previousPhoto: tr('Предыдущая фотография', 'Алдагы фото', 'Previous photo'),
+  nextPhoto: tr('Следующая фотография', 'Киләсе фото', 'Next photo'),
   print: tr('Распечатать', 'Бастырырга', 'Print'),
   back: tr('Назад', 'Кире', 'Back'),
   aboutIntro: tr('Поликлиника объединяет клиническую помощь, учебный процесс и исследовательскую работу Казанского государственного медицинского университета.', 'Сырхауханә Казан дәүләт медицина университетының клиник ярдәмен, укытуын һәм фәнни эшен берләштерә.', 'The clinic brings together patient care, education and research at Kazan State Medical University.'),
@@ -151,4 +154,12 @@ export const aboutLinks = [
   [tr('Кафедра ортопедической стоматологии','Ортопедик стоматология кафедрасы','Prosthodontics department'),'/department-of-prosthodontics/'],
   [tr('Кафедра терапевтической стоматологии','Терапевтик стоматология кафедрасы','Restorative dentistry department'),'/department-of-dentistry/'],
   [tr('Вакансии','Вакансияләр','Vacancies'),'/job/'],
+];
+
+export const photos = [
+  ['4',tr('Фасад поликлиники','Сырхауханә фасады','Clinic facade')],
+  ['1',tr('Стоматологический кабинет','Стоматология кабинеты','Dental treatment room')],
+  ['3',tr('Кресло и оборудование','Кәнәфи һәм җиһазлар','Dental chair and equipment')],
+  ['5',tr('Кабинет приёма','Кабул итү кабинеты','Consultation room')],
+  ['7',tr('Кабинет с синим креслом','Зәңгәр кәнәфиле кабинет','Room with a blue dental chair')],
 ];

@@ -1,5 +1,5 @@
 import { archive } from './data.js';
-import { ui, tr, categories, services, doctors, paths, patientTopics, documents, aboutLinks } from './content.js';
+import { ui, tr, categories, services, doctors, paths, patientTopics, documents, aboutLinks, photos } from './content.js';
 
 const icons = {
   tooth: 'M12 5c-2-2-8-3-8 3 0 3 2 4 2.5 8 .5 3 1 4 2 4 2 0 1-7 3.5-7s1.5 7 3.5 7c1 0 1.5-1 2-4C18 12 20 11 20 8c0-6-6-5-8-3Z M9 7l3 1 3-1',
@@ -142,7 +142,7 @@ function pageContent(page, id) {
     content = heading(page,t('contacts'),t('address')) + infoRibbon() + `<div class="detail-grid contact-details"><section class="panel"><h2>${t('route')}</h2><p>${t('routeText')}</p>${external(paths.map,t('map'))}</section><section class="panel"><h2>${t('reception')}</h2><p>${t('saturday')}</p>${phoneButton()}</section></div><details id="contact-map" class="contact-details"><summary>${t('showMap')}<span>${icon('plus')}</span></summary><div id="map-body"></div></details>`;
   }
   if(page==='about') {
-    content = heading(page,t('about'),t('aboutIntro')) + `<div class="detail-grid"><div class="panel official-list">${itemLinks(aboutLinks.map(([label,where])=>[label,old+where]))}</div><aside class="panel about-aside"><img class="logo-light" src="./assets/logo-light.jpg" alt="${t('brand')}"><img class="logo-dark" src="./assets/logo-dark.jpg" alt="${t('brand')}">${link('#docs',t('docs'),'text-link accent')}</aside></div>`;
+    content = heading(page,t('about'),t('aboutIntro')) + `<div class="detail-grid"><div class="panel official-list">${itemLinks(aboutLinks.map(([label,where])=>[label,old+where]))}</div><aside class="panel about-aside"><img class="logo-light" src="./assets/logo-light.jpg" alt="${t('brand')}"><img class="logo-dark" src="./assets/logo-dark.jpg" alt="${t('brand')}">${link('#docs',t('docs'),'text-link accent')}</aside></div>${gallery()}`;
   }
   if(page==='docs') content = heading(page,t('docs'),t('documentsIntro')) + `<div class="panel official-list">${itemLinks(documents)}</div>`;
   if(page==='book') content = heading(page,t('book'),t('bookIntro')) + `<div class="detail-grid book-grid"><article class="panel"><span class="card-icon">${icon('phone')}</span><h2>${t('askReception')}</h2><p>${t('address')}<br>${t('hoursValue')}</p>${phoneButton()}<p class="small-note">${t('saturday')}</p></article><article class="panel"><span class="card-icon">${icon('person')}</span><h2>${t('callback')}</h2><p>${t('callbackBody')}</p>${link('#doctors',t('chooseDoctor'),'button outline')}${link(archive.sources.roster,t('originalProfiles'),'text-link accent','')}</article></div>`;
@@ -157,6 +157,28 @@ function pageContent(page, id) {
 }
 function itemLinks(items) {
   return items.map(([label,href])=>external(href,choose(label),'row-link')).join('');
+}
+function gallery() {
+  const [id,label]=photos[0];
+  return `<section class="clinic-gallery" aria-labelledby="gallery-title"><div class="section-head"><h2 id="gallery-title">${t('gallery')}</h2>${external(paths.official,t('official'),'text-link accent')}</div><figure><div class="gallery-image"><img id="clinic-photo" src="./assets/clinic-${id}.jpg" alt="${choose(label)}" width="924" height="326" loading="lazy"></div><figcaption><span id="clinic-caption" aria-live="polite">${choose(label)} · 1 / ${photos.length}</span><div class="gallery-controls"><button id="photo-back" class="icon-button" aria-label="${t('previousPhoto')}" type="button">${icon('arrow')}</button><button id="photo-next" class="icon-button" aria-label="${t('nextPhoto')}" type="button">${icon('arrow')}</button></div></figcaption></figure></section>`;
+}
+function connectGallery() {
+  const image=document.querySelector('#clinic-photo');
+  if(!image) return;
+  const caption=document.querySelector('#clinic-caption');
+  let position=0;
+  function move(direction) {
+    position=(position+direction+photos.length)%photos.length;
+    const [id,label]=photos[position];
+    image.src='./assets/clinic-'+id+'.jpg';
+    image.alt=label[lang];
+    caption.textContent=label[lang]+' · '+(position+1)+' / '+photos.length;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('accessible')) {
+      image.animate([{opacity:.55,transform:'scale(1.015)'},{opacity:1,transform:'scale(1)'}],{duration:285,easing:'ease-out'});
+    }
+  }
+  document.querySelector('#photo-back').addEventListener('click',()=>move(-1));
+  document.querySelector('#photo-next').addEventListener('click',()=>move(1));
 }
 function filterForm(hint, groups=[]) {
   return `<div class="filters"><label class="filter-field">${icon('search')}<span class="sr-only">${t(hint)}</span><input id="filter-query" type="search" autocomplete="off" placeholder="${t(hint)}" value="${escape(listState.query||'')}"></label>${groups.length?`<label class="filter-select"><span class="sr-only">${t('all')}</span><select id="filter-group"><option value="">${t('all')}</option>${groups.map(group=>`<option value="${group}" ${group===listState.group?'selected':''}>${choose(categories[group])}</option>`).join('')}</select></label>`:''}</div><div id="results"></div>`;
@@ -263,6 +285,7 @@ function render(routeChange = false, focusId) {
     render(false,'accessible');
   });
   document.querySelector('#open-search').addEventListener('click',openSearch);
+  connectGallery();
   const map=document.querySelector('#contact-map');
   map?.addEventListener('toggle',()=>{
     if (!map.open || map.querySelector('iframe')) return;
