@@ -1,6 +1,11 @@
 export const tr = (ru, tt, en) => ({ ru, tt, en });
 
 export const ui = {
+  street: tr('Бутлерова, 16','Бутлеров ур., 16','16 Butlerova St'),
+  institution: tr('Казанский государственный медицинский университет','Казан дәүләт медицина университеты','Kazan State Medical University'),
+  ourServices: tr('Наши услуги','Хезмәтләребез','Our services'),
+  siteLanguage: tr('Язык сайта','Сайт теле','Website language'),
+  careIntro: tr('Консультации, лечение и профилактика заболеваний зубов у взрослых и детей.','Өлкәннәр һәм балалар өчен консультацияләр, теш авыруларын дәвалау һәм профилактикалау.','Consultations, dental treatment and preventive care for adults and children.'),
   brand: tr('Стоматология Казанского ГМУ', 'Казан ДМУ стоматологиясе', 'Kazan State Medical University Dental Clinic'),
   clinic: tr('Стоматологическая поликлиника', 'Стоматология сырхауханәсе', 'University dental clinic'),
   university: tr('Казанского ГМУ', 'Казан ДМУ', 'Kazan State Medical University'),

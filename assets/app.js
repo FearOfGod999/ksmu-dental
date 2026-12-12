@@ -2,6 +2,11 @@ import { archive } from './data.js';
 import { ui, tr, categories, services, doctors, paths, patientTopics, documents, aboutLinks, photos } from './content.js';
 
 const icons = {
+  eye: 'M2 12Q12 -2 22 12Q12 26 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  team: 'M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M17 3.5a4 4 0 0 1 0 7.2M19 14a6 6 0 0 1 3 5v2',
+  list: 'M5 2h14q2 0 2 2v16q0 2-2 2H5q-2 0-2-2V4q0-2 2-2ZM7 7h.3M11 7h6M7 12h.3M11 12h6M7 17h.3M11 17h4',
+  policy: 'M12 2C10 4 6 5 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5C18 5 14 4 12 2ZM9 12l2 2 4-5',
+  clipboard: 'M8 4H5q-1 0-1 2v14q0 2 2 2h12q2 0 2-2V6q0-2-1-2h-3M8 3q0-1 1-1h6q1 0 1 1v3H8ZM8 11h8M8 15h6',
   search: 'M17 17l4 4 M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   moon: 'M20.7 14.2A9 9 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z',
@@ -97,26 +102,115 @@ function serviceCards(items=services) {
 function infoRibbon() {
   return `<div class="info-ribbon"><a href="#contacts">${icon('pin')}<span><small>${t('visit')}</small><strong>${t('address')}</strong></span></a><a href="#contacts">${icon('clock')}<span><small>${t('hours')}</small><strong>${t('hoursValue')}</strong></span></a><a href="${tel}">${icon('phone')}<span><small>${t('reception')}</small><strong>${phone}</strong></span></a></div>`;
 }
-function home() {
-  return `<div class="wrap">
-    <section class="hero">
-      <div class="hero-copy"><h1>${t('clinic')} <span>${t('university')}</span></h1>
-        <p>${t('intro')}</p>
-        <div class="buttons">${link('#book',t('book'))}${link('#contacts',t('route'),'hero-route','')}</div>
+function homeHeader() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const accessible = document.documentElement.classList.contains('accessible');
+  const menuItems = ['services','doctors','prices','patients','about','contacts'];
+  const navigation = items => items.map(key => `<a href="#${key}">${t(key)}</a>`).join('');
+  return `<a class="skip" href="#content">${t('skip')}</a>
+    <div class="utility"><div class="measure">
+      <a class="address" href="#contacts">${icon('pin')}${t('address')}</a>
+      <span class="hours">${icon('clock')}${t('hoursValue')}</span>
+      <a class="tel" href="${tel}">${icon('phone')}${phone}</a>
+      <button id="accessible" aria-label="${t('accessibility')}" title="${t('accessibility')}" aria-pressed="${accessible}">${icon('eye')}<span>${t('accessibility')}</span></button>
+      <select id="language" aria-label="${t('siteLanguage')}">
+        ${Object.entries(languages).map(([code,name]) => `<option value="${code}" lang="${code}" aria-label="${name}" ${code===lang?'selected':''}>${code.toUpperCase()}</option>`).join('')}
+      </select>
+      <button id="theme" aria-label="${t('theme')}" title="${t('theme')}" aria-pressed="${dark}">${icon(dark?'sun':'moon')}</button>
+    </div></div>
+    <header class="clinic-head">
+      <div class="measure">
+        <a class="signature" href="#home" aria-label="${t('brand')}">
+          <img class="logo-light" src="./assets/logo-light.jpg" width="72" height="90" alt="">
+          <img class="logo-dark" src="./assets/logo-dark.jpg" width="72" height="90" alt="">
+          <span class="full-title">${t('institution')}</span>
+          <span class="short-title">${t('brand')}</span>
+        </a>
+        <nav class="major" aria-label="${t('menu')}">${navigation(menuItems)}</nav>
+        <button id="open-search" title="${t('search')}" aria-label="${t('search')}">${icon('search')}</button>
+        ${link('#book',t('book'),'action head-book','')}
+        <button id="menu" aria-label="${t('menu')}" aria-controls="mobile-menu" aria-expanded="${menuOpen}">${icon(menuOpen?'x':'menu')}</button>
       </div>
-      <figure class="hero-figure"><img src="./assets/clinic-4.jpg" alt="${t('facade')}" width="924" height="326" fetchpriority="high"><figcaption>${t('address')}</figcaption></figure>
+      <nav id="mobile-menu" class="drawer ${menuOpen?'is-open':''}" aria-label="${t('menu')}" ${menuOpen?'':'inert'}>
+        <div><div class="measure">
+          ${navigation([...menuItems,'docs','news','book'])}
+          <p>${t('address')}<br>${t('hoursValue')}</p>
+        </div></div>
+      </nav>
+    </header>`;
+}
+
+function home() {
+  const shortcuts = [
+    ['doctors','chooseDoctor','team'], ['prices','prices','list'],
+    ['patients/oms','oms','policy'], ['patients','visitGuide','clipboard']
+  ];
+  const patientInfo = patientTopics.slice(0,4).map(topic => `
+    <details>
+      <summary>${choose(topic.title)}<span>${icon('plus')}</span></summary>
+      <div><p>${choose(topic.text)}</p>${topic.link ? link(topic.link,choose(topic.label),'text-link accent','') : ''}</div>
+    </details>`).join('');
+  return `<section class="frontispiece">
+      <div class="measure">
+        <div class="title-copy">
+          <h1>${t('clinic')} <em>${t('university')}</em></h1>
+          <p>${t('careIntro')}</p>
+          <div class="actions">
+            ${link('#book',t('book'),'action','')}
+            ${link('#services',t('ourServices'),'action secondary','')}
+          </div>
+        </div>
+      </div>
+      <img class="engraving" alt="" width="1536" height="1024" fetchpriority="high"
+        srcset="./assets/facade-small.webp 800w, ./assets/facade.webp 1536w"
+        sizes="(max-width: 700px) 100vw, 58vw" src="./assets/facade.webp">
     </section>
-    <nav class="patient-shortcuts" aria-label="${t('patients')}">
-      ${link('#doctors',t('chooseDoctor'),'shortcut')}
-      ${link('#prices',t('viewPrices'),'shortcut')}
-      ${link('#patients/oms',t('oms'),'shortcut')}
-      ${link(tel,t('reception'),'shortcut','phone')}
-    </nav>
-    <section class="home-services block"><div class="service-intro"><h2>${t('overview')}</h2><p>${t('serviceIntro')}</p>${link('#services',t('allServices'),'text-link accent')}</div>${serviceCards()}</section>
-    <section class="patient-panel block"><div><h2>${t('firstVisit')}</h2><p>${t('bookIntro')}</p></div><div class="quick-grid">${link('#patients',t('visitGuide'),'row-link')}${link('#book',t('book'),'row-link')}${link('#docs',t('docs'),'row-link')}</div></section>
-    <section class="about-preview block"><img src="./assets/clinic-building.jpg" alt="${t('facade')}" width="924" height="326" loading="lazy"><div><h2>${t('about')}</h2><p>${t('aboutIntro')}</p>${link('#about',t('about'),'text-link accent')}</div></section>
-    <section class="visit-banner block"><div><h2>${t('contacts')}</h2><p>${t('address')} · ${t('hoursValue')}</p></div>${phoneButton()}</section>
-  </div>`;
+    <div class="visit-line"><a href="#contacts">${icon('pin')}${t('street')}</a><span>${t('hoursValue')}</span></div>
+    <nav class="fast" aria-label="${t('patients')}"><div class="measure">
+      ${shortcuts.map(([route,label,symbol])=>`<a href="#${route}">${icon(symbol)}${t(label)}</a>`).join('')}
+    </div></nav>
+    <section class="measure care">
+      <div class="ruled"><h2>${t('services')}</h2>${link('#services',t('allServices'),'more-link')}</div>
+      <div class="directory">
+        ${services.map(service=>link('#services/'+service.id,choose(categories[service.id]),'direction','outward')).join('')}
+      </div>
+    </section>
+    <section class="clinic-story"><div class="measure spread">
+      <div><h2>${t('about')}</h2><p>${t('aboutIntro')}</p>
+        ${link('#about',t('detail'),'more-link')}
+      </div>
+      <figure><div class="gallery-image"><img id="clinic-photo" src="./assets/clinic-${photos[0][0]}.jpg" alt="${choose(photos[0][1])}" width="924" height="326" loading="lazy"></div>
+        <figcaption><span id="clinic-caption" aria-live="polite">${choose(photos[0][1])} · 1 / ${photos.length}</span>
+          <div class="gallery-controls"><button id="photo-back" aria-label="${t('previousPhoto')}">${icon('arrow')}</button>
+          <button id="photo-next" aria-label="${t('nextPhoto')}">${icon('arrow')}</button></div>
+        </figcaption>
+      </figure>
+    </div></section>
+    <section class="measure spread prepare">
+      <div><h2>${t('patients')}</h2><p>${t('bookIntro')}</p>
+        ${link('#docs',t('docs'),'more-link')}
+      </div>
+      <div>${patientInfo}</div>
+    </section>`;
+}
+
+function homeFooter() {
+  const group = keys => keys.map(key => link('#'+key,t(key),'','')).join('');
+  return `<footer class="imprint"><div class="measure">
+      <div class="reach">
+        <h2>${t('contacts')}</h2>
+        <div><a href="${tel}">${phone}</a><p>${t('hoursValue')}</p></div>
+        <div><a href="#contacts">${t('address')}</a><p>${t('routeText')}</p></div>
+        ${external(paths.map,t('map'),'action secondary')}
+      </div>
+      <div class="end-nav">
+        <a class="seal" href="#home"><img src="./assets/mark.png" width="56" height="56" alt="">${t('brand')}</a>
+        <div>${group(['services','doctors','prices','book'])}</div>
+        <div>${group(['patients','docs','contacts','sitemap'])}</div>
+        <div>${group(['about','news'])}${external(paths.official,t('official'),'')}${external(paths.quality,t('quality'),'')}</div>
+      </div>
+      <p class="colophon">${t('preview')} · ${t('institution')}</p>
+    </div></footer>`;
 }
 
 function heading(page, title, lead) {
@@ -250,6 +344,14 @@ function openSearch() {
   field.focus();
 }
 
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const control = document.querySelector('#theme');
+  control.setAttribute('aria-pressed',theme === 'dark');
+  control.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--quiet').trim();
+}
+
 function render(routeChange = false, focusId) {
   const [page,id] = locationRoute();
   const current = page+'/'+id;
@@ -259,14 +361,16 @@ function render(routeChange = false, focusId) {
   section = current;
   document.documentElement.lang = lang;
   document.title = page==='home' ? t('brand') : t(page)+' · '+t('brand');
-  root.innerHTML = header(page)+`<main id="content" class="screen" tabindex="-1">${pageContent(page,id)}</main>`+footer();
+  const isHome = page === 'home';
+  document.body.classList.toggle('home-page',isHome);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--quiet').trim();
+  const main = `<main id="content" class="screen" tabindex="-1">${pageContent(page,id)}</main>`;
+  root.innerHTML = isHome ? homeHeader()+main+homeFooter() : header(page)+main+footer();
   document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();document.querySelector('main').focus();});
   document.querySelector('#theme').addEventListener('click',()=>{
     const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
-    document.documentElement.dataset.theme=theme;
-    document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#171214':'#f7f3ed';
     storage.save('dental-theme',theme);
-    render(false,'theme');
+    setTheme(theme);
   });
   document.querySelector('#language').addEventListener('change',event=>{
     lang=event.target.value;
@@ -319,5 +423,21 @@ function render(routeChange = false, focusId) {
   }
 }
 window.addEventListener('hashchange',()=>{menuOpen=false;render(locationRoute().join('/')!==section);});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menuOpen&&!dialog.open) document.querySelector('#menu')?.click();});
+function closeMenu() {
+  if (menuOpen) document.querySelector('#menu').click();
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && menuOpen && !dialog.open) {
+    closeMenu();
+    document.querySelector('#menu').focus();
+  }
+});
+function dismissOutside(event) {
+  if (menuOpen && document.body.classList.contains('home-page') && !event.target.closest('#mobile-menu,#menu')) closeMenu();
+}
+document.addEventListener('focusin',dismissOutside);
+document.addEventListener('pointerdown',dismissOutside);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',event=>{
+  if (!storage.get('dental-theme')) setTheme(event.matches ? 'dark' : 'light');
+});
 render();
